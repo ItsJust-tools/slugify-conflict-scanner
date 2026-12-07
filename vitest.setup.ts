@@ -23,3 +23,20 @@ if (!Blob.prototype.text) {
     configurable: true,
   });
 }
+
+// jsdom >= 31 implements URL.createObjectURL/revokeObjectURL against its own
+// Blob internals, but vitest's jsdom environment exposes Node's Blob to the
+// test code, so the call throws ("Cannot read properties of undefined
+// (reading '_buffer')"). The exporter tests stub the canvas/Image/toBlob
+// plumbing, so the fake URL string is never fetched. The stubs must be
+// unconditional: under vitest the methods exist (jsdom's own) yet still throw.
+Object.defineProperty(URL, 'createObjectURL', {
+  value: () => 'blob:mock-object-url',
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: () => {},
+  writable: true,
+  configurable: true,
+});
